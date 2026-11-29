@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="hy">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Վիկտորինա</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eaf2ff;--ink:#17214d;--card:#fff;--gold:#ffc43d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111838;--ink:#eef1ff;--card:#202a57}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111838;--ink:#eef1ff;--card:#202a57}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Armenian",Sylfaen,sans-serif;text-align:center}
+main{max-width:520px;margin:auto;padding:20px 16px}
+h1{font-weight:900;font-size:2rem;margin:0 0 20px}
+.stage{position:relative;width:min(100%,380px);margin:auto;aspect-ratio:1}
+.stage::before{content:"";position:absolute;z-index:2;top:-6px;left:50%;transform:translateX(-50%);border:18px solid transparent;border-top:34px solid var(--ink);border-bottom:0}
+#wheel{position:absolute;inset:0;border-radius:50%;border:10px solid var(--gold);background:conic-gradient(#e63956 0 72deg,#2563d9 0 144deg,#0f8a5f 0 216deg,#7b3fc4 0 288deg,#c75a00 0);transition:transform 4s cubic-bezier(.15,.7,.1,1)}
+#wheel span{position:absolute;inset:0;padding-top:9%;color:#fff;font-weight:900;font-size:2.4rem;transform:rotate(var(--a))}
+button{font:700 1.1rem inherit;font-family:inherit;border:0;border-radius:40px;padding:14px 32px;margin:20px 4px 0;background:var(--gold);color:#17214d;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+#reset{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+#q{margin-top:20px;background:var(--card);border-radius:16px;padding:20px;font-size:1.2rem;line-height:1.6;min-height:120px}
+@media(prefers-reduced-motion:reduce){#wheel{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>Վիկտորինա</h1>
+<div class="stage"><div id="wheel" aria-hidden="true">
+<span style="--a:36deg">1</span><span style="--a:108deg">2</span><span style="--a:180deg">3</span><span style="--a:252deg">4</span><span style="--a:324deg">5</span>
+</div></div>
+<button id="spin">Պտտել անիվը</button>
+<button id="reset">Սկսել նորից</button>
+<div id="q" aria-live="polite">Պտտե՛ք անիվը՝ հարց ստանալու համար։</div>
+</main>
+<script>
+const Q=[
+"Ուղղանկյուն իզոմետրիայի դեպքում ուղղանկյունը և քառակուսին ի՞նչ տեսքով են պրոյեկտվում։",
+"Առողջ մարդու սննդի օրաբաժնում 1:1:4 հարաբերակցությունը ի՞նչ է ցույց տալիս։",
+"Ի՞նչ է նշանակում «կաուչուկ»։",
+"Ի՞նչ լամպեր են օգտագործում կենցաղում։",
+"Ձեռներեցը արտադրության ի՞նչ գործոնների շնորհիվ է կազմակերպում ձեռնարկատիրական գործունեություն։"
+];
+const $=id=>document.getElementById(id);
+let left=[0,1,2,3,4],turn=0,timer;
+$("spin").onclick=()=>{
+  const k=Math.floor(Math.random()*left.length),i=left.splice(k,1)[0];
+  turn+=1800+((360-(i*72+36))-turn%360+360)%360;
+  $("wheel").style.transform=`rotate(${turn}deg)`;
+  $("spin").disabled=true;
+  $("q").textContent="Անիվը պտտվում է…";
+  timer=setTimeout(()=>{
+    $("q").textContent=`Հարց ${i+1}. ${Q[i]}`;
+    $("spin").disabled=!left.length;
+    if(!left.length)$("spin").textContent="Հարցերն ավարտվեցին";
+  },matchMedia("(prefers-reduced-motion:reduce)").matches?100:4100);
+};
+$("reset").onclick=()=>{
+  clearTimeout(timer);left=[0,1,2,3,4];
+  $("spin").disabled=false;$("spin").textContent="Պտտել անիվը";
+  $("q").textContent="Պտտե՛ք անիվը՝ հարց ստանալու համար։";
+};
+</script>
+</body>
+</html>
